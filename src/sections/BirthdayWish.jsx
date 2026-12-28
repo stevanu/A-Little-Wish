@@ -145,7 +145,11 @@ export default function BirthdayWish() {
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: [0.8, 1, 0.8], scale: [1, 1.06, 1] }}
                 exit={{ opacity: 0, scale: 1.3 }}
-                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
               />
             )}
           </AnimatePresence>
@@ -166,7 +170,11 @@ export default function BirthdayWish() {
                       transformOrigin: "50% 100%",
                     }}
                     initial={{ opacity: 0, scale: 0.4 }}
-                    animate={{ opacity: 1, scale: [1, 1.08, 0.96, 1], rotate: [-2, 2, -1, 0] }}
+                    animate={{
+                      opacity: 1,
+                      scale: [1, 1.08, 0.96, 1],
+                      rotate: [-2, 2, -1, 0],
+                    }}
                     exit={{ opacity: 0, scale: 0.2, y: -10 }}
                     transition={{
                       duration: 1.8,
@@ -292,14 +300,18 @@ export default function BirthdayWish() {
                 {wish.blowButton}
               </button>
 
-              <div className="flex flex-col items-center gap-2">
+              {/* <div className="flex flex-col items-center gap-2">
                 {micState !== "on" && micState !== "asking" && (
                   <button
                     type="button"
                     onClick={startMic}
                     className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] text-ivory/45 underline-offset-4 transition-colors hover:text-ivory/80 hover:underline"
                   >
-                    {micState === "denied" ? <MicOff size={12} /> : <Mic size={12} />}
+                    {micState === "denied" ? (
+                      <MicOff size={12} />
+                    ) : (
+                      <Mic size={12} />
+                    )}
                     {micState === "denied" ? wish.microDenied : wish.microOff}
                   </button>
                 )}
@@ -327,7 +339,7 @@ export default function BirthdayWish() {
                     {wish.micHint}
                   </span>
                 )}
-              </div>
+              </div> */}
             </>
           )}
         </div>
