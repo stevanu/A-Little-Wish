@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-midnight font-sans text-ivory;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: rgba(200, 156, 169, 0.35);
+  }
+  section[id] {
+    scroll-margin-top: 0px;
+  }
+}
+
+/* Film grain overlay */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Warm paper for the letter */
+.paper {
+  background-color: #f7f0e8;
+  background-image: radial-gradient(rgba(17, 23, 43, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(247, 240, 232, 0));
+  background-size: 22px 22px, 100% 100%;
+}
+
+/* Ratio-locked media frame */
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: #1a2138;
+}
+.media-frame > img,
+.media-frame > .media-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------------------------------------------------------------------------
+   LIVING PHOTOS
+   A photograph should feel like a memory breathing, not a thumbnail on a
+   page. Three layers work together:
+     1. a slow "breathing" zoom (Ken Burns) that never fully settles,
+     2. a drifting light-leak / aurora wash that moves across the surface,
+     3. a hairline chromatic edge that flares on hover.
+   All of it is disabled under prefers-reduced-motion.
+   --------------------------------------------------------------------------- */
+
+/* 1. the breathing zoom */
+@keyframes photo-breathe {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.085) translate3d(-0.7%, -0.9%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+.photo-breathe {
+  animation: photo-breathe 22s var(--ease-cinematic, cubic-bezier(0.22, 1, 0.36, 1))
+    infinite alternate;
+}
+
+/* 2. the drifting aurora wash */
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-12%, -6%, 0) rotate(-4deg) scale(1.15);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate3d(10%, 4%, 0) rotate(3deg) scale(1.35);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-12%, -6%, 0) rotate(-4deg) scale(1.15);
+    opacity: 0.5;
+  }
+}
+.photo-aurora {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(
+      38% 46% at 28% 32%,
+      rgba(232, 199, 205, 0.5) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      42% 40% at 74% 66%,
+      rgba(216, 189, 145, 0.42) 0%,
+      transparent 64%
+    ),
+    radial-gradient(
+      46% 50% at 52% 88%,
+      rgba(120, 140, 200, 0.34) 0%,
+      transparent 66%
+    );
+  animation: aurora-drift 17s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* 3. the chromatic edge that flares on hover */
+.photo-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(247, 240, 232, 0.1);
+  transition: box-shadow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .photo-edge {
+  box-shadow:
+    inset 0 0 0 1px rgba(247, 240, 232, 0.28),
+    inset 0 0 34px rgba(232, 199, 205, 0.16);
+}
+
+/* A faint grain inside the photo so flat digital sharpness disappears */
+.photo-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The photo lifts and tilts a little on hover */
+.photo-lift {
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .photo-lift {
+  transform: translateY(-6px);
+}
+
+/* Collage tiles get a gentler version of the same treatment */
+.photo-marquee {
+  animation: photo-breathe 26s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+}
+
+/* Disable every photo animation when the visitor asks for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .photo-breathe,
+  .photo-marquee,
+  .photo-aurora {
+    animation: none !important;
+  }
+  .photo-lift,
+  .group:hover .photo-lift {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Custom range slider (music player) */
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f7f0e8;
+  box-shadow: 0 0 0 4px rgba(247, 240, 232, 0.15);
+  transition: transform 0.2s ease;
+}
+input[type="range"].slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+input[type="range"].slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background: #f7f0e8;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Slim scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(185, 175, 203, 0.28);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #11172b;
+}
